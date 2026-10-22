@@ -7,6 +7,7 @@ import { requireCurrentApplicationIdentity } from "@/auth/application-session";
 import { classroomPath } from "@/classroom/routes";
 import {
   createClassroomInvitation,
+  deactivateClassroomAssistant,
   InvitationError,
   regenerateClassroomInvitation,
   revokeClassroomInvitation,
@@ -70,6 +71,16 @@ export async function revokeInvitationAction(
   const identity = await requireCurrentApplicationIdentity(classroomId);
   const { db } = await import("@/db/client");
   await revokeClassroomInvitation(db, identity, invitationId);
+  revalidatePath(classroomPath(classroomId, "/staff"));
+}
+
+export async function removeAssistantAction(
+  classroomId: string,
+  assistantId: string,
+) {
+  const identity = await requireCurrentApplicationIdentity(classroomId);
+  const { db } = await import("@/db/client");
+  await deactivateClassroomAssistant(db, identity, assistantId);
   revalidatePath(classroomPath(classroomId, "/staff"));
 }
 

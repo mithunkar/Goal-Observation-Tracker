@@ -8,12 +8,14 @@ import { listClassroomStaff } from "@/db/queries/invitations";
 import {
   createInvitationAction,
   regenerateInvitationAction,
+  removeAssistantAction,
   revokeInvitationAction,
 } from "./actions";
 import {
   InviteMemberForm,
   RegenerateInvitationButton,
 } from "./invite-controls";
+import { RemoveAssistantButton } from "./remove-assistant-button";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +44,7 @@ export default async function StaffPage({
         <div>
           <p className="session-kicker">Classroom access</p>
           <h1>Staff</h1>
-          <p>Teachers and assistants have the same classroom access. Only teachers can invite people.</p>
+          <p>Teachers and assistants have the same classroom access. Only teachers can invite people or remove assistants.</p>
         </div>
       </section>
 
@@ -63,7 +65,19 @@ export default async function StaffPage({
                 <strong>{member.displayName}</strong>
                 <span>{member.email}</span>
               </div>
-              <span>{member.role === "TEACHER" ? "Teacher" : "Assistant"}</span>
+              <div className="staff-actions">
+                <span>{member.role === "TEACHER" ? "Teacher" : "Assistant"}</span>
+                {member.role === "ASSISTANT" ? (
+                  <RemoveAssistantButton
+                    action={removeAssistantAction.bind(
+                      null,
+                      classroomId,
+                      member.id,
+                    )}
+                    assistantName={member.displayName}
+                  />
+                ) : null}
+              </div>
             </li>
           ))}
         </ul>

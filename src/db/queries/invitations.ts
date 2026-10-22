@@ -70,7 +70,12 @@ export async function listClassroomStaff(
       })
       .from(classroomMemberships)
       .innerJoin(users, eq(users.id, classroomMemberships.userId))
-      .where(eq(classroomMemberships.workspaceId, actor.workspaceId)),
+      .where(
+        and(
+          eq(classroomMemberships.workspaceId, actor.workspaceId),
+          eq(classroomMemberships.status, "ACTIVE"),
+        ),
+      ),
     database
       .select({
         id: classroomInvitations.id,
@@ -108,7 +113,12 @@ async function assertEmailIsNotMember(
         eq(classroomMemberships.workspaceId, workspaceId),
       ),
     )
-    .where(eq(users.email, email))
+    .where(
+      and(
+        eq(users.email, email),
+        eq(classroomMemberships.status, "ACTIVE"),
+      ),
+    )
     .limit(1);
 
   if (member) {
@@ -191,6 +201,43 @@ export async function revokeClassroomInvitation(
     )
     .returning({ id: classroomInvitations.id });
   return revoked ?? null;
+}
+
+export function buildDeactivateClassroomAssistantQuery(
+  database: NodePgDatabase,
+  actor: AuthorizationActor,
+  assistantId: string,
+  now = new Date(),
+) {
+  if (!canInviteMembers(actor)) {
+    throw new AuthorizationError();
+  }
+
+  return database
+    .update(classroomMemberships)
+    .set({ status: "INACTIVE", updatedAt: now })
+    .where(
+      and(
+        eq(classroomMemberships.workspaceId, actor.workspaceId),
+        eq(classroomMemberships.userId, assistantId),
+        eq(classroomMemberships.role, "ASSISTANT"),
+        eq(classroomMemberships.status, "ACTIVE"),
+      ),
+    )
+    .returning({ userId: classroomMemberships.userId });
+}
+
+export async function deactivateClassroomAssistant(
+  database: NodePgDatabase,
+  actor: AuthorizationActor,
+  assistantId: string,
+) {
+  const [assistant] = await buildDeactivateClassroomAssistantQuery(
+    database,
+    actor,
+    assistantId,
+  );
+  return assistant ?? null;
 }
 
 export async function regenerateClassroomInvitation(
@@ -331,7 +378,17 @@ export async function acceptClassroomInvitation(
         role: invitation.role,
         status: "ACTIVE",
       })
-      .onConflictDoNothing();
+      .onConflictDoUpdate({
+        target: [
+          classroomMemberships.workspaceId,
+          classroomMemberships.userId,
+        ],
+        set: {
+          role: invitation.role,
+          status: "ACTIVE",
+          updatedAt: now,
+        },
+      });
 
     const [identity] = await transaction
       .select(identitySelection)
@@ -413,7 +470,17 @@ export async function acceptLegacyClassroomInvitation(
         role: invitation.role,
         status: "ACTIVE",
       })
-      .onConflictDoNothing();
+      .onConflictDoUpdate({
+        target: [
+          classroomMemberships.workspaceId,
+          classroomMemberships.userId,
+        ],
+        set: {
+          role: invitation.role,
+          status: "ACTIVE",
+          updatedAt: now,
+        },
+      });
 
     const [identity] = await transaction
       .select(identitySelection)
