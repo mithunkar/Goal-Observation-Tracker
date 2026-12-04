@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useActionState } from "react";
 
 import {
@@ -14,9 +16,10 @@ type StrategyFormProps = {
   ) => Promise<StrategyActionState>;
   initialStrategy?: { name: string; instructions: string; fidelityPrompt: string };
   submitLabel?: string;
+  returnTo?: string;
 };
 
-export function StrategyForm({ action, initialStrategy, submitLabel = "Assign strategy" }: StrategyFormProps) {
+export function StrategyForm({ action, returnTo, initialStrategy, submitLabel = "Assign strategy" }: StrategyFormProps) {
   const [state, formAction, pending] = useActionState(
     action,
     initialStrategyActionState,
@@ -24,6 +27,7 @@ export function StrategyForm({ action, initialStrategy, submitLabel = "Assign st
 
   return (
     <form className="account-form" action={formAction} noValidate>
+      {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
       <label className="form-field">
         <span>Strategy name</span>
         <input
@@ -93,6 +97,7 @@ export function StrategyForm({ action, initialStrategy, submitLabel = "Assign st
       <button className="form-submit" type="submit" disabled={pending}>
         {pending ? "Saving…" : submitLabel}
       </button>
+      {returnTo ? <Link className="secondary-action" href={returnTo}>Cancel</Link> : null}
     </form>
   );
 }

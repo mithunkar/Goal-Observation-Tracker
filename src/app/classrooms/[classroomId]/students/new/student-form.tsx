@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useActionState } from "react";
 
 import {
@@ -20,9 +22,10 @@ type StudentFormProps = {
   };
   groups: Array<{ key: string; name: string }>;
   submitLabel?: string;
+  returnTo?: string;
 };
 
-export function StudentForm({ action, groups, initialStudent, submitLabel = "Add student" }: StudentFormProps) {
+export function StudentForm({ action, returnTo, groups, initialStudent, submitLabel = "Add student" }: StudentFormProps) {
   const [state, formAction, pending] = useActionState(
     action,
     initialStudentActionState,
@@ -30,6 +33,7 @@ export function StudentForm({ action, groups, initialStudent, submitLabel = "Add
 
   return (
     <form className="account-form" action={formAction} noValidate>
+      {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
       <label className="form-field">
         <span>Student name</span>
         <input
@@ -72,6 +76,7 @@ export function StudentForm({ action, groups, initialStudent, submitLabel = "Add
       <button className="form-submit" type="submit" disabled={pending}>
         {pending ? "Saving…" : submitLabel}
       </button>
+      {returnTo ? <Link className="secondary-action" href={returnTo}>Cancel</Link> : null}
     </form>
   );
 }

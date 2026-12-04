@@ -109,3 +109,22 @@ npm test
 npm run typecheck
 npm run build
 ```
+
+## Reviewing and correcting observations
+
+Open a student and choose **Progress**. The daily grid shows every recorded
+score; expand a visit in **Visit history** to edit scores, no-data reasons,
+strategy use, notes, or the visit date. Any active classroom staff member can
+make corrections. Deleting one observation leaves its other visit observations
+intact; deleting the last observation removes the empty visit. Deletions retain
+the database records but exclude them from reports and duplicate warnings.
+
+Use **Download parent report** for a completed landscape PDF for the selected
+month or custom dates. Reports include the objectives, daily scores, and scoring
+key. Multiple scores on one day remain separate within that day's cell. Internal
+notes and staff details are excluded. The report uses the classroom timezone.
+
+Before deploying these changes, run `npm run db:migrate` against the deployment's
+database. The `observation_corrections` migration adds two nullable `deleted_at`
+columns. Existing data remains visible. The PDF endpoint bundles the open-license
+Noto Sans font from `src/assets/fonts/`; keep its license with the font.

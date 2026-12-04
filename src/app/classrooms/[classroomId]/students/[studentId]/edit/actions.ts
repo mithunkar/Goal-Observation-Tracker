@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { requireCurrentApplicationIdentity } from "@/auth/application-session";
 import { canManageClassroom } from "@/auth/authorization";
-import { classroomPath } from "@/classroom/routes";
+import { classroomPath, safeReturnTo } from "@/classroom/routes";
 import { classroomGroupExists } from "@/db/queries/classroom-groups";
 import { updateStudent } from "@/db/queries/students";
 import { updateStudentSchema, type StudentActionState } from "@/domain/student";
@@ -33,5 +33,5 @@ export async function updateStudentAction(
   }
   const student = await updateStudent(db, identity, studentId, parsed.data);
   if (!student) return { status: "error", message: "This student is not available." };
-  redirect(classroomPath(classroomId, `/students/${studentId}`));
+  redirect(safeReturnTo(String(formData.get("returnTo") ?? ""), classroomId, classroomPath(classroomId, `/students/${studentId}`)));
 }

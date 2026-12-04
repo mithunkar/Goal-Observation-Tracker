@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 
 import { canManageClassroom } from "@/auth/authorization";
 import { requireCurrentApplicationIdentity } from "@/auth/application-session";
-import { classroomPath } from "@/classroom/routes";
+import { classroomPath, safeReturnTo } from "@/classroom/routes";
 import { archiveStudent } from "@/db/queries/students";
 
-export async function archiveStudentAction(classroomId: string, studentId: string) {
+export async function archiveStudentAction(classroomId: string, studentId: string, returnTo?: string) {
   const identity = await requireCurrentApplicationIdentity(classroomId);
   if (!canManageClassroom(identity)) {
     redirect(classroomPath(classroomId));
@@ -15,5 +15,5 @@ export async function archiveStudentAction(classroomId: string, studentId: strin
 
   const { db } = await import("@/db/client");
   await archiveStudent(db, identity, studentId);
-  redirect(classroomPath(classroomId));
+  redirect(safeReturnTo(returnTo, classroomId, classroomPath(classroomId)));
 }

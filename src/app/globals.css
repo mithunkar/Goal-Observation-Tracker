@@ -2718,3 +2718,45 @@ textarea {
 .staff-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .invitation-regenerate { display: grid; gap: 8px; }
 @media (max-width: 720px) { .classroom-switcher nav { right: 0; }.staff-list > li { align-items: stretch; flex-direction: column; }.staff-actions { justify-content: flex-start; } }
+
+/* Student progress and corrections */
+.month-navigation { width: min(1180px, calc(100% - 40px)); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin: 1.5rem auto; }
+.objective-grid { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.objective-grid th, .objective-grid td { padding: .85rem; border: 1px solid #cbd5df; text-align: center; min-width: 4rem; vertical-align: top; }
+.objective-grid th:first-child { text-align: left; min-width: 15rem; max-width: 24rem; }
+.objective-grid thead { background: #eff4f6; }
+.objective-grid small { color: #536477; font-weight: 500; }
+.objective-grid p { margin: .4rem 0 0; font-weight: 500; }
+.report-key { margin-top: 1rem; }
+.report-key li { margin: .5rem 0; }
+.visit-card { border: 1px solid #d1dce4; border-radius: .75rem; margin: 1rem 0; scroll-margin-top: 1rem; }
+.visit-card > summary { padding: 1rem; cursor: pointer; }
+.visit-card > summary span { display: block; margin-top: .4rem; color: #536477; }
+.visit-content { padding: 0 1rem 1rem; }
+.history-observation { padding: 1rem 0; border-top: 1px solid #dce4e9; }
+.history-observation > button { margin-right: .75rem; margin-top: .5rem; }
+.correction-form { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin: 1rem 0; }
+.correction-form label { display: flex; flex-direction: column; gap: .4rem; flex: 1 1 12rem; }
+.correction-form label small { color: #536477; }
+.correction-form input, .correction-form select, .correction-form textarea { padding: .65rem; border: 1px solid #b5c5d0; border-radius: .4rem; background: white; color: #142f40; font: inherit; width: 100%; }
+.correction-form .wide-field { flex-basis: 100%; }
+.visit-content .danger-action { background: #fff; color: #a12626; border: 1px solid #dfbcbc; padding: .65rem .85rem; border-radius: .5rem; cursor: pointer; font: inherit; }
+.visit-content .danger-action:disabled { opacity: .6; cursor: wait; }
+.student-actions-menu { position: relative; }
+.student-actions-menu > summary { cursor: pointer; padding: .75rem; }
+.student-actions-menu[open] { background: white; padding: .5rem; border: 1px solid #d1dce4; border-radius: .75rem; }
+.student-actions-menu[open] > a { display: block; padding: .75rem; }
+.saved-observation-links { display: flex; justify-content: center; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+.report-card > summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 640px) {
+  .month-navigation strong { order: -1; width: 100%; }
+  .correction-form > button { width: 100%; }
+  .plan-actions { flex-wrap: wrap; }
+}
+
+.grid-scroll-hint { display: none; }
+@media (max-width: 640px) {
+  .grid-scroll-hint { display: block; color: var(--muted); font-size: .8rem; }
+  .objective-grid th:first-child { min-width: 11rem; max-width: 11rem; position: sticky; left: 0; background: var(--surface); }
+  .objective-grid td, .objective-grid thead th { min-width: 3.5rem; }
+}

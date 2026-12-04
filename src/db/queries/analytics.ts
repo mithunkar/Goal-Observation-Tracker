@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, lte } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, lte } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
 import { AuthorizationError, canManageClassroom, type AuthorizationActor } from "@/auth/authorization";
@@ -14,6 +14,10 @@ export type AnalyticsFilters = {
 };
 
 export const observationAnalyticsSelection = {
+  observationId: observations.id,
+  observationUpdatedAt: observations.updatedAt,
+  sessionUpdatedAt: sessions.updatedAt,
+  fidelityNote: observations.fidelityNote,
   sessionId: sessions.id,
   studentId: students.id,
   studentName: students.displayName,
@@ -47,6 +51,8 @@ export function buildAnalyticsObservationQuery(
     eq(observations.workspaceId, actor.workspaceId),
     eq(sessions.workspaceId, actor.workspaceId),
     eq(sessions.status, "SUBMITTED"),
+    isNull(sessions.deletedAt),
+    isNull(observations.deletedAt),
     gte(sessions.occurredAt, filters.start),
     lte(sessions.occurredAt, filters.end),
   ];

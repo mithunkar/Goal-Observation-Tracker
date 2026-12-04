@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { AnalyticsObservation } from "@/data/analytics";
+import { formatDateInTimeZone } from "@/data/timezone";
 import type { ObservationSummary } from "@/domain/analytics";
 import { RUBRIC_SCORE_VALUES, type RubricScore } from "@/domain/scoring";
 
@@ -66,7 +67,7 @@ export function CoverageChart({ groups }: { groups: ReadonlyArray<{ label: strin
   </figure>;
 }
 
-export function ProgressTrendChart({ rows, targetScore, chartId }: { rows: readonly AnalyticsObservation[]; targetScore: number | null; chartId: string }) {
+export function ProgressTrendChart({ rows, targetScore, chartId, timeZone }: { rows: readonly AnalyticsObservation[]; targetScore: number | null; chartId: string; timeZone: string }) {
   const sorted = [...rows].sort((left, right) => left.occurredAt.getTime() - right.occurredAt.getTime());
   const valid = sorted.filter((row): row is AnalyticsObservation & { score: number } => row.score !== null);
   const plottedValid = sorted.flatMap((row, observationIndex) => row.score === null ? [] : [{ row: row as AnalyticsObservation & { score: number }, observationIndex }]);
@@ -84,8 +85,9 @@ export function ProgressTrendChart({ rows, targetScore, chartId }: { rows: reado
   const points = plottedValid.map(({ row, observationIndex }) => `${xForIndex(observationIndex).toFixed(1)},${yForScore(row.score).toFixed(1)}`).join(" ");
   const titleId = `${chartId}-title`;
   const descriptionId = `${chartId}-description`;
-  const firstDate = sorted[0]?.occurredAt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  const lastDate = sorted.at(-1)?.occurredAt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const firstDate = sorted[0] ? formatDateInTimeZone(sorted[0].occurredAt, timeZone, { month: "short", day: "numeric" }) : undefined;
+  const lastRow = sorted.at(-1);
+  const lastDate = lastRow ? formatDateInTimeZone(lastRow.occurredAt, timeZone, { month: "short", day: "numeric" }) : undefined;
 
   return <figure className="trend-chart">
     <figcaption>Progress over time</figcaption>
@@ -101,7 +103,7 @@ export function ProgressTrendChart({ rows, targetScore, chartId }: { rows: reado
       {lastDate && lastDate !== firstDate ? <text className="chart-axis-label" textAnchor="end" x={width - right} y={height - 24}>{lastDate}</text> : null}
       {sorted.length > valid.length ? <text className="nd-label" x={left} y={height - 5}>ND: {sorted.length - valid.length} no-data {sorted.length - valid.length === 1 ? "entry" : "entries"}</text> : null}
     </svg>
-    <table className="sr-only"><caption>Observation data shown in the progress chart</caption><thead><tr><th>Date</th><th>Outcome</th></tr></thead><tbody>{sorted.map((row, index) => <tr key={`${row.sessionId}-accessible-${index}`}><td>{row.occurredAt.toLocaleDateString()}</td><td>{row.score === null ? "No data" : row.score}</td></tr>)}</tbody></table>
+    <table className="sr-only"><caption>Observation data shown in the progress chart</caption><thead><tr><th>Date</th><th>Outcome</th></tr></thead><tbody>{sorted.map((row, index) => <tr key={`${row.sessionId}-accessible-${index}`}><td>{formatDateInTimeZone(row.occurredAt, timeZone)}</td><td>{row.score === null ? "No data" : row.score}</td></tr>)}</tbody></table>
   </figure>;
 }
 

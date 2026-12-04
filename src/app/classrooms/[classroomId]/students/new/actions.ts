@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { canManageClassroom } from "@/auth/authorization";
 import { requireCurrentApplicationIdentity } from "@/auth/application-session";
-import { classroomPath } from "@/classroom/routes";
+import { classroomPath, safeReturnTo } from "@/classroom/routes";
 import { classroomGroupExists } from "@/db/queries/classroom-groups";
 import { createStudent } from "@/db/queries/students";
 import {
@@ -60,5 +60,7 @@ export async function createStudentAction(
     };
   }
 
-  redirect(classroomPath(classroomId, `/students/${studentId}/goals/new`));
+  const roster = safeReturnTo(String(formData.get("returnTo") ?? ""), classroomId, classroomPath(classroomId));
+  const studentLocation = `${classroomPath(classroomId, `/students/${studentId}`)}?${new URLSearchParams({ returnTo: roster })}`;
+  redirect(`${classroomPath(classroomId, `/students/${studentId}/goals/new`)}?${new URLSearchParams({ returnTo: studentLocation })}`);
 }

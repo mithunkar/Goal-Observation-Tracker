@@ -61,9 +61,8 @@ export default async function DashboardPage({ params, searchParams }: { params: 
           <h1 id="roster-title">Your students</h1>
         </div>
         <div className="roster-tools">
-          <Link className="secondary-action" href={classroomPath(classroomId, "/dashboard/analytics")}>Classroom insights</Link>
-          {identity.role === "TEACHER" ? <Link className="secondary-action" href={classroomPath(classroomId, "/staff")}>Staff</Link> : null}
-          <Link className="add-student-link" href={classroomPath(classroomId, "/students/new")}>
+          {identity.role === "TEACHER" ? <Link className="secondary-action" href={`${classroomPath(classroomId, "/staff")}?${new URLSearchParams({ returnTo: `${classroomPath(classroomId)}?group=${encodeURIComponent(selectedGroup ?? "")}` })}`}>Staff</Link> : null}
+          <Link className="add-student-link" href={`${classroomPath(classroomId, "/students/new")}?${new URLSearchParams({ returnTo: `${classroomPath(classroomId)}?group=${encodeURIComponent(selectedGroup ?? "")}` })}`}>
             Add student
           </Link>
           <div className="roster-count">
@@ -126,7 +125,7 @@ export default async function DashboardPage({ params, searchParams }: { params: 
             <li key={student.id}>
               <Link
                 className="student-roster-card"
-                href={classroomPath(classroomId, `/students/${student.id}`)}
+                href={`${classroomPath(classroomId, `/students/${student.id}`)}?${new URLSearchParams({ returnTo: `${classroomPath(classroomId)}?group=${encodeURIComponent(selectedGroup ?? "")}` })}`}
                 aria-label={`Open ${student.displayName}`}
               >
                 <span className="student-avatar" aria-hidden="true">

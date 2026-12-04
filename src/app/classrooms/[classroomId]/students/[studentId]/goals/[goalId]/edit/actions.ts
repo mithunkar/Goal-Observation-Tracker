@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { requireCurrentApplicationIdentity } from "@/auth/application-session";
 import { canManageClassroom } from "@/auth/authorization";
-import { classroomPath } from "@/classroom/routes";
+import { classroomPath, safeReturnTo } from "@/classroom/routes";
 import { updateGoal } from "@/db/queries/goals";
 import { findAuthorizedStudent } from "@/db/queries/students";
 import { updateGoalSchema, type GoalActionState } from "@/domain/goal";
@@ -20,5 +20,5 @@ export async function updateGoalAction(classroomId: string, studentId: string, g
   if (!student) return { status: "error", message: "This student is not available." };
   const goal = await updateGoal(db, identity, student, goalId, parsed.data);
   if (!goal) return { status: "error", message: "This goal is not available." };
-  redirect(classroomPath(classroomId, `/students/${studentId}`));
+  redirect(safeReturnTo(String(formData.get("returnTo") ?? ""), classroomId, classroomPath(classroomId, `/students/${studentId}`)));
 }

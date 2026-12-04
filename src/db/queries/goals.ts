@@ -12,6 +12,7 @@ import type { CreateGoalInput, UpdateGoalInput } from "@/domain/goal";
 
 const goalSelection = {
   id: goals.id,
+  version: goals.version,
   title: goals.title,
   objectiveText: goals.objectiveText,
   domain: goals.domain,

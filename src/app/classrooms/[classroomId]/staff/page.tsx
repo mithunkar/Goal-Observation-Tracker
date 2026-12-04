@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { requireCurrentApplicationIdentity } from "@/auth/application-session";
 import { canInviteMembers } from "@/auth/authorization";
-import { classroomPath } from "@/classroom/routes";
+import { classroomPath, safeReturnTo } from "@/classroom/routes";
 import { listClassroomStaff } from "@/db/queries/invitations";
 import {
   createInvitationAction,
@@ -20,9 +20,10 @@ import { RemoveAssistantButton } from "./remove-assistant-button";
 export const dynamic = "force-dynamic";
 
 export default async function StaffPage({
-  params,
-}: { params: Promise<{ classroomId: string }> }) {
+  params, searchParams,
+}: { params: Promise<{ classroomId: string }>; searchParams: Promise<{ returnTo?: string }> }) {
   const { classroomId } = await params;
+  const back = safeReturnTo((await searchParams).returnTo, classroomId, classroomPath(classroomId));
   const identity = await requireCurrentApplicationIdentity(classroomId);
   if (!canInviteMembers(identity)) {
     redirect(classroomPath(classroomId));
@@ -34,7 +35,7 @@ export default async function StaffPage({
   return (
     <main className="dashboard-shell staff-shell">
       <header className="dashboard-header">
-        <Link className="back-link" href={classroomPath(classroomId)}>
+        <Link className="back-link" href={back}>
           ← Students
         </Link>
         <strong>{identity.workspaceName}</strong>

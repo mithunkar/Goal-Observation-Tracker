@@ -14,6 +14,8 @@ describe("analytics observation query", () => {
     }).toSQL();
     expect(query.sql).toContain('from "observations"');
     expect(query.sql).toContain('join "goal_revisions"');
+    expect(query.sql).toContain('"sessions"."deleted_at" is null');
+    expect(query.sql).toContain('"observations"."deleted_at" is null');
     expect(query.params).toContain(SYNTHETIC_SEED_IDS.workspace);
     expect(query.params).toContain("AM_MW");
   });

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useActionState } from "react";
 
 import {
@@ -21,9 +23,10 @@ type GoalFormProps = {
     status?: "ACTIVE" | "PAUSED" | "ARCHIVED";
   };
   submitLabel?: string;
+  returnTo?: string;
 };
 
-export function GoalForm({ action, initialGoal, submitLabel = "Save goal" }: GoalFormProps) {
+export function GoalForm({ action, returnTo, initialGoal, submitLabel = "Save goal" }: GoalFormProps) {
   const [state, formAction, pending] = useActionState(
     action,
     initialGoalActionState,
@@ -31,6 +34,7 @@ export function GoalForm({ action, initialGoal, submitLabel = "Save goal" }: Goa
 
   return (
     <form className="account-form" action={formAction} noValidate>
+      {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
       <label className="form-field">
         <span>Goal area</span>
         <select
@@ -106,6 +110,7 @@ export function GoalForm({ action, initialGoal, submitLabel = "Save goal" }: Goa
       <button className="form-submit" type="submit" disabled={pending}>
         {pending ? "Saving…" : submitLabel}
       </button>
+      {returnTo ? <Link className="secondary-action" href={returnTo}>Cancel</Link> : null}
     </form>
   );
 }

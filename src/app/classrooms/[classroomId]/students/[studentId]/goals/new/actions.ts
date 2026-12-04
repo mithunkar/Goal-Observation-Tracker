@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { canManageClassroom } from "@/auth/authorization";
 import { requireCurrentApplicationIdentity } from "@/auth/application-session";
-import { classroomPath } from "@/classroom/routes";
+import { classroomPath, safeReturnTo } from "@/classroom/routes";
 import { createGoal } from "@/db/queries/goals";
 import { findAuthorizedStudent } from "@/db/queries/students";
 import {
@@ -68,5 +68,5 @@ export async function createGoalAction(
     };
   }
 
-  redirect(classroomPath(classroomId, `/students/${studentId}`));
+  redirect(safeReturnTo(String(formData.get("returnTo") ?? ""), classroomId, classroomPath(classroomId, `/students/${studentId}`)));
 }

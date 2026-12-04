@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { requireCurrentApplicationIdentity } from "@/auth/application-session";
 import { canManageClassroom } from "@/auth/authorization";
-import { classroomPath } from "@/classroom/routes";
+import { classroomPath, safeReturnTo } from "@/classroom/routes";
 import { listStudentGoals } from "@/db/queries/goals";
 import { findAuthorizedStudent } from "@/db/queries/students";
 
@@ -13,9 +13,10 @@ import { ArchiveStudentButton } from "./archive-student-button";
 export const dynamic = "force-dynamic";
 
 export default async function StudentPage({
-  params,
+  params, searchParams,
 }: {
   params: Promise<{ classroomId: string; studentId: string }>;
+  searchParams: Promise<{ returnTo?: string; start?: string; end?: string }>;
 }) {
   const { classroomId, studentId } = await params;
   const identity = await requireCurrentApplicationIdentity(classroomId);
@@ -28,57 +29,64 @@ export default async function StudentPage({
   if (!student || student.status !== "ACTIVE") {
     notFound();
   }
+  const search = await searchParams;
+  const back = safeReturnTo(search.returnTo, classroomId, `${classroomPath(classroomId)}?group=${encodeURIComponent(student.group)}`);
+  const studentQuery = new URLSearchParams({ returnTo: back });
+  if (search.start) studentQuery.set("start", search.start);
+  if (search.end) studentQuery.set("end", search.end);
+  const currentPath = `${classroomPath(classroomId, `/students/${studentId}`)}?${studentQuery}`;
+  const progressQuery = new URLSearchParams({ returnTo: currentPath });
+  if (search.start) progressQuery.set("start", search.start);
+  if (search.end) progressQuery.set("end", search.end);
   const goals = await listStudentGoals(db, identity, student);
   const activeGoalCount = goals.filter((goal) => goal.status === "ACTIVE").length;
 
   return (
     <main className="dashboard-shell">
       <header className="dashboard-header">
-        <Link className="back-link" href={classroomPath(classroomId)}>
+        <Link className="back-link" href={back}>
           ← Students
         </Link>
       </header>
 
       <section className="student-plan-heading" aria-labelledby="student-title">
         <div>
-          <p className="session-kicker">Student plan</p>
+          <p className="session-kicker">Student goals</p>
           <h1 id="student-title">{student.displayName}</h1>
         </div>
         <div className="plan-actions">
-          <Link className="secondary-action" href={classroomPath(classroomId, `/students/${studentId}/progress`)}>
+          <Link className="secondary-action" href={`${classroomPath(classroomId, `/students/${studentId}/progress`)}?${progressQuery}`}>
             Progress
-          </Link>
-          <Link className="secondary-action" href={classroomPath(classroomId, `/students/${studentId}/reports`)}>
-            Parent summary
-          </Link>
-          <Link className="secondary-action" href={classroomPath(classroomId, `/students/${studentId}/edit`)}>
-            Edit student
           </Link>
           <Link
             className="secondary-action"
-            href={classroomPath(classroomId, `/students/${studentId}/goals/new`)}
+            href={`${classroomPath(classroomId, `/students/${studentId}/goals/new`)}?${new URLSearchParams({ returnTo: currentPath })}`}
           >
             Add goal
           </Link>
           {activeGoalCount > 0 ? (
             <Link
               className="primary-action"
-              href={classroomPath(classroomId, `/students/${studentId}/sessions/new`)}
+              href={`${classroomPath(classroomId, `/students/${studentId}/sessions/new`)}?${new URLSearchParams({ returnTo: currentPath })}`}
             >
-              Record data
+              Record observations
             </Link>
           ) : null}
+          <details className="student-actions-menu"><summary>Student actions</summary>
+          <Link href={`${classroomPath(classroomId, `/students/${studentId}/edit`)}?${new URLSearchParams({ returnTo: currentPath })}`}>Edit student</Link>
           <ArchiveStudentButton
-            action={archiveStudentAction.bind(null, classroomId, student.id)}
+            action={archiveStudentAction.bind(null, classroomId, student.id, back)}
             studentName={student.displayName}
           />
+          </details>
         </div>
       </section>
 
+      <h2>Goals</h2>
       {goals.length === 0 ? (
         <section className="plan-empty" aria-labelledby="plan-empty-title">
           <h2 id="plan-empty-title">No goals yet</h2>
-          <Link href={classroomPath(classroomId, `/students/${studentId}/goals/new`)}>
+          <Link href={`${classroomPath(classroomId, `/students/${studentId}/goals/new`)}?${new URLSearchParams({ returnTo: currentPath })}`}>
             Add the first goal
           </Link>
         </section>
@@ -100,12 +108,12 @@ export default async function StudentPage({
               <div className="goal-item-actions">
                 <span className="student-status">{goal.status}</span>
                 <Link
-                  href={classroomPath(classroomId, `/students/${studentId}/goals/${goal.id}/edit`)}
+                  href={`${classroomPath(classroomId, `/students/${studentId}/goals/${goal.id}/edit`)}?${new URLSearchParams({ returnTo: currentPath })}`}
                 >
                   Edit goal
                 </Link>
                 <Link
-                  href={classroomPath(classroomId, `/students/${studentId}/goals/${goal.id}/strategy/new`)}
+                  href={`${classroomPath(classroomId, `/students/${studentId}/goals/${goal.id}/strategy/new`)}?${new URLSearchParams({ returnTo: currentPath })}`}
                 >
                   {goal.strategyName ? "Change strategy" : "Add strategy"}
                 </Link>

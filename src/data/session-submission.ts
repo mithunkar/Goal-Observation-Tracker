@@ -1,4 +1,4 @@
-import { and, eq, gte, lte } from "drizzle-orm";
+import { and, eq, gte, isNull, lte } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
 import type { AuthorizationActor } from "@/auth/authorization";
@@ -53,6 +53,7 @@ export async function persistAuthorizedSession(
           eq(sessions.sessionType, prepared.session.sessionType),
           eq(sessions.recordedByUserId, actor.id),
           eq(sessions.status, "SUBMITTED"),
+          isNull(sessions.deletedAt),
           gte(sessions.occurredAt, duplicateWindowStart),
           lte(sessions.occurredAt, duplicateWindowEnd),
         ),

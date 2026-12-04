@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { adjacentMonth, calendarDate } from "@/reporting/student-report";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import {
@@ -53,6 +54,9 @@ type ScoringSessionProps = {
     input: SessionSubmissionInput,
   ) => Promise<ScoringSubmissionResult>;
   returnHref?: string;
+  studentHref?: string;
+  progressHref?: string;
+  timeZone?: string;
 };
 
 type SessionMode = "entry" | "review" | "submitted";
@@ -64,6 +68,9 @@ export function ScoringSession({
   fidelityStatuses,
   persistSubmission,
   returnHref = "/dashboard",
+  studentHref,
+  progressHref,
+  timeZone = "America/Los_Angeles",
 }: ScoringSessionProps) {
   const storedDraftSnapshot = useSyncExternalStore(
     subscribeToDemoDraft,
@@ -89,6 +96,16 @@ export function ScoringSession({
   const [databaseSubmission, setDatabaseSubmission] = useState<
     Extract<ScoringSubmissionResult, { status: "success" }> | undefined
   >();
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const observationHref = (id: string, occurredAt: string) => {
+    const url = new URL(progressHref ?? returnHref, "https://tracker.invalid");
+    const date = calendarDate(new Date(occurredAt), timeZone);
+    const start = url.searchParams.get("start");
+    const end = url.searchParams.get("end");
+    if (!start || !end || date < start || date > end) { const month = adjacentMonth(date, 0); url.searchParams.set("start", month.start); url.searchParams.set("end", month.end); }
+    url.searchParams.set("visit", id);
+    return `${url.pathname}${url.search}#visit-${id}`;
+  };
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const activeDrafts =
@@ -201,6 +218,7 @@ export function ScoringSession({
       }
 
       setDatabaseSubmission(result);
+      setSavedAt(submission.submittedAt);
 
       setSubmittedDrafts(drafts);
       setMode("submitted");
@@ -493,12 +511,14 @@ export function ScoringSession({
             {session.student.displayName}.
           </p>
           {databaseSubmission?.potentialDuplicates.length ? (
-            <p className="duplicate-warning" role="note">
+            <div className="duplicate-warning" role="note"><p>
               Possible duplicate: {databaseSubmission.potentialDuplicates.length}{" "}
               matching session
               {databaseSubmission.potentialDuplicates.length === 1 ? "" : "s"}{" "}
               was recorded within ten minutes. This submission was still saved.
-            </p>
+            </p>{progressHref ? <ul>{databaseSubmission.potentialDuplicates.map((duplicate) => {
+              return <li key={duplicate.id}><Link href={observationHref(duplicate.id, duplicate.occurredAt)}>Review possible duplicate</Link></li>;
+            })}</ul> : null}</div>
           ) : null}
           <button
             type="button"
@@ -508,9 +528,12 @@ export function ScoringSession({
             Record another session
           </button>
           {databaseSubmission ? (
-            <Link className="submission-history-link" href={returnHref}>
-              Return to your students
+            <div className="saved-observation-links">
+            {progressHref ? <Link className="primary-action" href={observationHref(databaseSubmission.sessionId, savedAt ?? new Date().toISOString())}>View saved observations</Link> : null}
+            <Link className="submission-history-link" href={studentHref ?? returnHref}>
+              {studentHref ? "Back to student" : "Return to your students"}
             </Link>
+            </div>
           ) : null}
         </section>
       )}

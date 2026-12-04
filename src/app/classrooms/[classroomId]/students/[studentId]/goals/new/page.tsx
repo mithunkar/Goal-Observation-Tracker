@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { canManageClassroom } from "@/auth/authorization";
 import { requireCurrentApplicationIdentity } from "@/auth/application-session";
-import { classroomPath } from "@/classroom/routes";
+import { classroomPath, safeReturnTo } from "@/classroom/routes";
 import { findAuthorizedStudent } from "@/db/queries/students";
 
 import { createGoalAction } from "./actions";
@@ -12,12 +12,14 @@ import { GoalForm } from "./goal-form";
 export const dynamic = "force-dynamic";
 
 export default async function NewGoalPage({
-  params,
+  params, searchParams,
 }: {
+  searchParams: Promise<{ returnTo?: string }>;
   params: Promise<{ classroomId: string; studentId: string }>;
 }) {
   const { classroomId, studentId } = await params;
   const identity = await requireCurrentApplicationIdentity(classroomId);
+  const back = safeReturnTo((await searchParams).returnTo, classroomId, classroomPath(classroomId, `/students/${studentId}`));
   if (!canManageClassroom(identity)) {
     redirect(classroomPath(classroomId));
   }
@@ -32,14 +34,14 @@ export default async function NewGoalPage({
 
   return (
     <main className="auth-shell onboarding-shell">
-      <Link className="back-link" href={classroomPath(classroomId, `/students/${studentId}`)}>
+      <Link className="back-link" href={back}>
         ← {student.displayName}
       </Link>
       <section className="auth-surface" aria-labelledby="new-goal-title">
         <div className="auth-heading">
           <h1 id="new-goal-title">Add a goal</h1>
         </div>
-        <GoalForm action={action} />
+        <GoalForm returnTo={back} action={action} />
       </section>
     </main>
   );
