@@ -44,3 +44,23 @@ describe("local visit datetime conversion", () => {
     expect(() => dateTimeInTimeZone("2026-03-08T02:30", "America/Los_Angeles")).toThrow("does not exist");
   });
 });
+
+describe("new observation dates", () => {
+  it("defaults to the actual instant for today's classroom date, including near UTC midnight", async () => {
+    const { observationDateTime } = await import("./timezone");
+    const now = new Date("2026-12-07T03:00:00Z");
+    expect(observationDateTime("2026-12-06", "America/Los_Angeles", now)).toEqual(now);
+  });
+  it("resolves a past date in the classroom timezone across DST and month boundaries", async () => {
+    const { observationDateTime } = await import("./timezone");
+    const now = new Date("2026-12-07T03:00:00Z");
+    expect(observationDateTime("2026-07-31", "America/Los_Angeles", now).toISOString()).toBe("2026-07-31T19:00:00.000Z");
+    expect(observationDateTime("2026-11-01", "America/Los_Angeles", now).toISOString()).toBe("2026-11-01T20:00:00.000Z");
+  });
+  it("rejects invalid, missing, and future calendar dates", async () => {
+    const { observationDateTime } = await import("./timezone");
+    for (const date of ["", "2026-02-30", "2026-13-01", "2026-12-07"]) {
+      expect(() => observationDateTime(date, "America/Los_Angeles", new Date("2026-12-07T03:00:00Z"))).toThrow();
+    }
+  });
+});

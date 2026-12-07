@@ -7,6 +7,9 @@ import { classroomPath, safeReturnTo } from "@/classroom/routes";
 import { listStudentGoals } from "@/db/queries/goals";
 import { findAuthorizedStudent } from "@/db/queries/students";
 
+import { DeleteGoalButton } from "./delete-goal-button";
+import { deleteGoalAction } from "./goals/[goalId]/edit/actions";
+
 import { archiveStudentAction } from "./actions";
 import { ArchiveStudentButton } from "./archive-student-button";
 
@@ -117,6 +120,7 @@ export default async function StudentPage({
                 >
                   {goal.strategyName ? "Change strategy" : "Add strategy"}
                 </Link>
+                <DeleteGoalButton action={deleteGoalAction.bind(null, classroomId, studentId, goal.id, currentPath)} goalName={goal.domain} />
               </div>
             </li>
           ))}

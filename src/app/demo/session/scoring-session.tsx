@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { observationDateTime } from "@/data/timezone";
 import { adjacentMonth, calendarDate } from "@/reporting/student-report";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
@@ -16,6 +17,7 @@ import {
   createDemoSubmission,
   createEmptyDemoDrafts,
   restoreDemoDrafts,
+  restoreObservationDate,
   serializeDemoDrafts,
   type DemoDrafts,
 } from "@/demo/demo-storage";
@@ -57,6 +59,7 @@ type ScoringSessionProps = {
   studentHref?: string;
   progressHref?: string;
   timeZone?: string;
+  initialObservationDate: string;
 };
 
 type SessionMode = "entry" | "review" | "submitted";
@@ -71,6 +74,7 @@ export function ScoringSession({
   studentHref,
   progressHref,
   timeZone = "America/Los_Angeles",
+  initialObservationDate,
 }: ScoringSessionProps) {
   const storedDraftSnapshot = useSyncExternalStore(
     subscribeToDemoDraft,
@@ -90,6 +94,16 @@ export function ScoringSession({
     storedDraftSnapshot === DEMO_STORAGE_UNAVAILABLE
       ? fallbackDrafts
       : restoredDrafts;
+  const [fallbackDate, setFallbackDate] = useState(initialObservationDate);
+  const observationDate = storedDraftSnapshot === DEMO_STORAGE_UNAVAILABLE
+    ? fallbackDate
+    : restoreObservationDate(storedDraftSnapshot, session.student.id, fallbackDate);
+  let dateError: string | null = null;
+  try { observationDateTime(observationDate, timeZone); }
+  catch { dateError = "Choose today or an earlier valid observation date."; }
+  const updateObservationDate = (value: string) => {
+    if (!writeDemoDraftSnapshot(serializeDemoDrafts(drafts, value, session.student.id))) setFallbackDate(value);
+  };
   const [mode, setMode] = useState<SessionMode>("entry");
   const [submittedDrafts, setSubmittedDrafts] =
     useState<DemoDrafts | null>(null);
@@ -138,7 +152,7 @@ export function ScoringSession({
       ...drafts,
       [goalId]: { ...drafts[goalId], ...patch },
     };
-    if (!writeDemoDraftSnapshot(serializeDemoDrafts(updatedDrafts))) {
+    if (!writeDemoDraftSnapshot(serializeDemoDrafts(updatedDrafts, observationDate, session.student.id))) {
       setFallbackDrafts(updatedDrafts);
     }
   };
@@ -152,19 +166,19 @@ export function ScoringSession({
         noDataReason: score === "ND" ? drafts[goalId].noDataReason : null,
       },
     };
-    if (!writeDemoDraftSnapshot(serializeDemoDrafts(updatedDrafts))) {
+    if (!writeDemoDraftSnapshot(serializeDemoDrafts(updatedDrafts, observationDate, session.student.id))) {
       setFallbackDrafts(updatedDrafts);
     }
   };
 
   const openReview = () => {
-    if (allGoalsComplete) {
+    if (allGoalsComplete && !dateError) {
       setMode("review");
     }
   };
 
   const submitSession = async () => {
-    if (!allGoalsComplete) {
+    if (!allGoalsComplete || dateError) {
       return;
     }
 
@@ -206,7 +220,7 @@ export function ScoringSession({
           };
         });
       const input: SessionSubmissionInput = {
-        occurredAt: submission.submittedAt,
+        occurredAt: observationDateTime(observationDate, timeZone).toISOString(),
         contextTags: [],
         note: null,
         observations,
@@ -218,7 +232,7 @@ export function ScoringSession({
       }
 
       setDatabaseSubmission(result);
-      setSavedAt(submission.submittedAt);
+      setSavedAt(input.occurredAt);
 
       setSubmittedDrafts(drafts);
       setMode("submitted");
@@ -239,6 +253,7 @@ export function ScoringSession({
     setSubmittedDrafts(null);
     setDatabaseSubmission(undefined);
     setSubmitError(null);
+    setFallbackDate(calendarDate(new Date(), timeZone));
     setMode("entry");
   };
 
@@ -281,6 +296,15 @@ export function ScoringSession({
 
       {mode === "entry" ? (
         <>
+          <section className="goal-card note-field" aria-label="Observation date">
+            <label htmlFor="observation-date">Observation date</label>
+            <input id="observation-date" type="date" required value={observationDate}
+              max={calendarDate(new Date(), timeZone)}
+              onChange={(event) => updateObservationDate(event.target.value)}
+              aria-describedby="observation-date-help" aria-invalid={Boolean(dateError)} />
+            <p id="observation-date-help">The date these observations occurred, in the classroom timezone. Defaults to today; choose an earlier date to record past observations.</p>
+            {dateError ? <p role="alert">{dateError}</p> : null}
+          </section>
           <section className="goal-list" aria-label="Active goals">
             {session.goals.map((goal, index) => {
               const draft = drafts[goal.id];
@@ -476,7 +500,7 @@ export function ScoringSession({
                 type="button"
                 className="primary-button"
                 onClick={openReview}
-                disabled={!allGoalsComplete}
+                disabled={!allGoalsComplete || Boolean(dateError)}
               >
                 Review session
               </button>
@@ -486,6 +510,7 @@ export function ScoringSession({
       ) : mode === "review" ? (
         <SessionReview
           session={session}
+          observationDate={observationDate}
           drafts={drafts}
           rubric={rubric}
           onBack={() => setMode("entry")}

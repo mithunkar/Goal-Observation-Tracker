@@ -6,7 +6,8 @@ import { canManageClassroom } from "@/auth/authorization";
 import { classroomPath, safeReturnTo } from "@/classroom/routes";
 import { listStudentGoals } from "@/db/queries/goals";
 import { findAuthorizedStudent } from "@/db/queries/students";
-import { updateGoalAction } from "./actions";
+import { DeleteGoalButton } from "../../../delete-goal-button";
+import { deleteGoalAction, updateGoalAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -20,5 +21,5 @@ export default async function EditGoalPage({ params, searchParams }: { searchPar
   if (!student) notFound();
   const goal = (await listStudentGoals(db, identity, student)).find((candidate) => candidate.id === goalId);
   if (!goal) notFound();
-  return <main className="auth-shell onboarding-shell"><Link className="back-link" href={back}>← {student.displayName}</Link><section className="auth-surface" aria-labelledby="edit-goal-title"><div className="auth-heading"><h1 id="edit-goal-title">Edit goal</h1></div><GoalForm returnTo={back} action={updateGoalAction.bind(null, classroomId, studentId, goalId)} submitLabel="Save changes" initialGoal={{ ...goal, status: goal.status === "DRAFT" ? "PAUSED" : goal.status }} /></section></main>;
+  return <main className="auth-shell onboarding-shell"><Link className="back-link" href={back}>← {student.displayName}</Link><section className="auth-surface" aria-labelledby="edit-goal-title"><div className="auth-heading"><h1 id="edit-goal-title">Edit goal</h1></div><GoalForm returnTo={back} action={updateGoalAction.bind(null, classroomId, studentId, goalId)} submitLabel="Save changes" initialGoal={{ ...goal, status: goal.status === "DRAFT" ? "PAUSED" : goal.status }} /><DeleteGoalButton action={deleteGoalAction.bind(null, classroomId, studentId, goalId, back)} goalName={goal.domain} /></section></main>;
 }

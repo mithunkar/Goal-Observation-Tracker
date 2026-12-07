@@ -13,6 +13,7 @@ type RubricLevel = {
 
 type SessionReviewProps = {
   session: DemoSession;
+  observationDate: string;
   drafts: DemoDrafts;
   rubric: readonly RubricLevel[];
   onBack: () => void;
@@ -23,6 +24,7 @@ type SessionReviewProps = {
 
 export function SessionReview({
   session,
+  observationDate,
   drafts,
   rubric,
   onBack,
@@ -38,6 +40,7 @@ export function SessionReview({
           Review session
         </h2>
         <p>Confirm each outcome and strategy-use entry.</p>
+        <p>Observation date: <time dateTime={observationDate}>{observationDate}</time></p>
       </div>
 
       <div className="review-list">

@@ -2760,3 +2760,18 @@ textarea {
   .objective-grid th:first-child { min-width: 11rem; max-width: 11rem; position: sticky; left: 0; background: var(--surface); }
   .objective-grid td, .objective-grid thead th { min-width: 3.5rem; }
 }
+
+.note-field input[type="date"] {
+  width: 100%;
+  max-width: 20rem;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.note-field input[type="date"]:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}

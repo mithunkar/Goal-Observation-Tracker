@@ -234,6 +234,7 @@ export const goals = pgTable(
     targetScore: integer("target_score"),
     expectedFrequency: text("expected_frequency").notNull(),
     status: goalStatus("status").default("DRAFT").notNull(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
     activeFrom: date("active_from", { mode: "string" }).notNull(),
     activeTo: date("active_to", { mode: "string" }),
     position: integer("position").default(0).notNull(),

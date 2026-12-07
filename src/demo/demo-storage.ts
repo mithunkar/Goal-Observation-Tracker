@@ -150,8 +150,17 @@ export const createEmptyDemoDrafts = (
     goalIds.map((goalId) => [goalId, createEmptyDemoGoalDraft()]),
   );
 
-export function serializeDemoDrafts(drafts: DemoDrafts) {
-  return JSON.stringify({ version: 1, drafts });
+export function serializeDemoDrafts(drafts: DemoDrafts, observationDate?: string, studentId?: string) {
+  return JSON.stringify({ version: 1, drafts, observationDate, studentId });
+}
+
+export function restoreObservationDate(serialized: string | null, studentId: string, fallback: string) {
+  try {
+    const stored: unknown = JSON.parse(serialized ?? "null");
+    if (isRecord(stored) && stored.version === 1 && stored.studentId === studentId &&
+      typeof stored.observationDate === "string" && /^(?:\d{4}-\d{2}-\d{2})?$/.test(stored.observationDate)) return stored.observationDate;
+  } catch { /* Older or unavailable drafts use today's date. */ }
+  return fallback;
 }
 
 export function restoreDemoDrafts(

@@ -98,3 +98,11 @@ export function dateTimeInTimeZone(value: string, timeZone: string) {
   if (localDateTimeInTimeZone(date, timeZone) !== value) throw new Error("This local time does not exist because of daylight saving time. Choose another time.");
   return date;
 }
+
+/** Keep today's actual time; use local noon when only a past calendar date is known. */
+export function observationDateTime(value: string, timeZone: string, now = new Date()) {
+  const today = localDateTimeInTimeZone(now, timeZone).slice(0, 10);
+  if (!datePattern.test(value) || value > today) throw new Error("Choose today or an earlier observation date.");
+  const date = dateTimeInTimeZone(`${value}T12:00`, timeZone);
+  return value === today ? now : date;
+}

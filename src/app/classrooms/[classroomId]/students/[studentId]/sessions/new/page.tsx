@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { dateInTimeZone } from "@/domain/goal";
 import { notFound } from "next/navigation";
 
 import { ScoringSession } from "@/app/demo/session/scoring-session";
@@ -64,6 +65,7 @@ export default async function NewStudentSessionPage({
         returnHref={back}
         studentHref={studentHref}
         timeZone={timezone}
+        initialObservationDate={dateInTimeZone(new Date(), timezone)}
         progressHref={back.startsWith(`${progressPath}?`) ? back : progressPath}
       />
 

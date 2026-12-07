@@ -128,3 +128,16 @@ Before deploying these changes, run `npm run db:migrate` against the deployment'
 database. The `observation_corrections` migration adds two nullable `deleted_at`
 columns. Existing data remains visible. The PDF endpoint bundles the open-license
 Noto Sans font from `src/assets/fonts/`; keep its license with the font.
+
+### Goal deletion and backdated observations
+
+Run `npm run db:migrate` before deploying the goal deletion changes. The new
+migration adds `goals.deleted_at`. Deleted goals disappear from the student plan,
+scoring, and goal/strategy editing; their existing observations and revisions
+remain available in progress and reports.
+
+New observation sessions include an observation date that defaults to today in
+the classroom timezone. Staff can choose an earlier date. The selected date is
+kept with the browser draft and shown during review. Past dates are stored at
+local noon because no observation time is collected; today's observations retain
+the actual submission time. The submission timestamp remains separate.

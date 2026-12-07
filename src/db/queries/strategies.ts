@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
 import {
@@ -44,6 +44,7 @@ export function buildAuthorizedGoalQuery(
         eq(goals.workspaceId, actor.workspaceId),
         eq(goals.studentId, student.id),
         eq(goals.id, goalId),
+        isNull(goals.deletedAt),
       ),
     )
     .limit(1);

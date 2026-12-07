@@ -5,6 +5,7 @@ import {
   createDemoSubmission,
   createEmptyDemoDrafts,
   restoreDemoDrafts,
+  restoreObservationDate,
   restoreDemoSubmissions,
   serializeDemoDrafts,
 } from "@/demo/demo-storage";
@@ -183,5 +184,19 @@ describe("synthetic demo storage", () => {
         "2026-09-30T16:00:00.000Z",
       ),
     ).toThrow("Cannot submit an incomplete synthetic session.");
+  });
+});
+
+describe("observation date drafts", () => {
+  it("retains the chosen date with the matching student's draft", () => {
+    const serialized = serializeDemoDrafts(createEmptyDemoDrafts(goalIds), "2026-11-01", "student-a");
+    expect(restoreObservationDate(serialized, "student-a", "2026-12-06")).toBe("2026-11-01");
+    expect(restoreObservationDate(serialized, "student-b", "2026-12-06")).toBe("2026-12-06");
+    expect(restoreObservationDate(serializeDemoDrafts({}, "", "student-a"), "student-a", "2026-12-06")).toBe("");
+  });
+  it("defaults older or unavailable drafts to today", () => {
+    for (const serialized of [null, "bad json", serializeDemoDrafts(createEmptyDemoDrafts(goalIds))]) {
+      expect(restoreObservationDate(serialized, "student-a", "2026-12-06")).toBe("2026-12-06");
+    }
   });
 });

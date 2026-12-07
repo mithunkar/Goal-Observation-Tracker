@@ -1,4 +1,4 @@
-import { and, asc, eq, max } from "drizzle-orm";
+import { and, asc, eq, isNull, max } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
 import {
@@ -57,6 +57,7 @@ export function buildStudentGoalListQuery(
       and(
         eq(goals.workspaceId, actor.workspaceId),
         eq(goals.studentId, student.id),
+        isNull(goals.deletedAt),
       ),
     )
     .orderBy(asc(goals.position), asc(goals.createdAt));
@@ -88,6 +89,7 @@ export async function createGoal(
       and(
         eq(goals.workspaceId, actor.workspaceId),
         eq(goals.studentId, student.id),
+        isNull(goals.deletedAt),
       ),
     );
 
@@ -146,6 +148,7 @@ export async function updateGoal(
         and(
           eq(goals.workspaceId, actor.workspaceId),
           eq(goals.studentId, student.id),
+          isNull(goals.deletedAt),
           eq(goals.id, goalId),
         ),
       )
@@ -169,6 +172,7 @@ export async function updateGoal(
         and(
           eq(goals.workspaceId, actor.workspaceId),
           eq(goals.studentId, student.id),
+          isNull(goals.deletedAt),
           eq(goals.id, goalId),
         ),
       )
@@ -188,4 +192,36 @@ export async function updateGoal(
     });
     return goal;
   });
+}
+
+/** Remove a goal from the plan while retaining historical observations and revisions. */
+export function buildDeleteGoalQuery(
+  database: NodePgDatabase,
+  actor: AuthorizationActor,
+  student: StudentAuthorizationScope,
+  goalId: string,
+) {
+  if (!canManageClassroom(actor) || actor.workspaceId !== student.workspaceId) {
+    throw new AuthorizationError();
+  }
+  const now = new Date();
+  return database.update(goals)
+    .set({ deletedAt: now, updatedAt: now })
+    .where(and(
+      eq(goals.workspaceId, actor.workspaceId),
+      eq(goals.studentId, student.id),
+      eq(goals.id, goalId),
+      isNull(goals.deletedAt),
+    ))
+    .returning({ id: goals.id });
+}
+
+export async function deleteGoal(
+  database: NodePgDatabase,
+  actor: AuthorizationActor,
+  student: StudentAuthorizationScope,
+  goalId: string,
+) {
+  const [goal] = await buildDeleteGoalQuery(database, actor, student, goalId);
+  return goal ?? null;
 }

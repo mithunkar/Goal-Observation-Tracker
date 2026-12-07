@@ -119,6 +119,15 @@ describe("session submission persistence", () => {
     ]);
   });
 
+  it("keeps a backdated occurrence separate from the time of submission", async () => {
+    const { database, inserts } = createDatabaseDouble();
+    const now = new Date("2026-12-06T18:00:00Z");
+    await persistAuthorizedSession(database, actor, context, input, { now });
+    expect(inserts[0]).toMatchObject({ values: {
+      occurredAt: new Date(input.occurredAt), submittedAt: now, createdAt: now,
+    } });
+  });
+
   it("returns nearby matching sessions as non-blocking duplicate warnings", async () => {
     const duplicate = {
       id: "70000000-0000-4000-8000-000000000002",

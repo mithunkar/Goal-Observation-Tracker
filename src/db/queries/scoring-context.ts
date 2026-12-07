@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
 import type { AuthorizationActor } from "@/auth/authorization";
@@ -36,6 +36,7 @@ const activeGoalConditions = (
     eq(students.status, "ACTIVE"),
     eq(goals.workspaceId, actor.workspaceId),
     eq(goals.status, "ACTIVE"),
+    isNull(goals.deletedAt),
   );
 
 const strategyAssignmentJoin = and(
