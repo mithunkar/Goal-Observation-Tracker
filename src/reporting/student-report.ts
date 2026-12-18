@@ -1,4 +1,5 @@
 import type { AnalyticsObservation } from "@/data/analytics";
+import { observationScoreLabel } from "@/domain/observation-labels";
 import { DEFAULT_RUBRIC } from "@/domain/scoring";
 
 export type ReportGoal = { id: string; version: number; objectiveText: string; domain: string; status: string };
@@ -9,7 +10,7 @@ export type StudentReport = {
   dates: string[];
   goals: Array<{ key: string; objective: string; domain: string; version: number; cells: Record<string, string[]> }>;
 };
-export const reportKey = [...DEFAULT_RUBRIC.map((level) => `${level.value} = ${level.description}`), "ND = No data for this observation.    - = No recorded observation."];
+export const reportKey = [...DEFAULT_RUBRIC.map((level) => `${level.value} = ${level.description}`), "ND = No data; reason shown in parentheses, e.g. ND (absent).    - = No recorded observation."];
 
 export function calendarDate(date: Date, timeZone: string) {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
@@ -31,7 +32,7 @@ export function buildStudentReport(studentName: string, start: string, end: stri
     const key = `${row.goalId}:${row.goalVersion}`;
     if (!goals.has(key)) goals.set(key, { key, objective: row.goalObjective, domain: row.domain, version: row.goalVersion, cells: {} });
     const goal = goals.get(key)!;
-    (goal.cells[date] ??= []).push(row.score === null ? "ND" : String(row.score));
+    (goal.cells[date] ??= []).push(observationScoreLabel(row.score, row.noDataReason));
   }
   return { studentName, start, end, dates: [...dates].sort(), goals: [...goals.values()] };
 }

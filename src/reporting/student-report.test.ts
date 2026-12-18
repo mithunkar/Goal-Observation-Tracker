@@ -12,11 +12,19 @@ const goal = { id: "g1", version: 2, objectiveText: "Follow two directions", dom
 describe("parent report model", () => {
   it("retains every same-day score in chronological order, including zero and ND", () => {
     const report = buildStudentReport("Renée", "2026-12-01", "2026-12-31", "America/Los_Angeles", [
-      row({ sessionId: "s2", occurredAt: new Date("2026-12-02T02:00:00Z"), score: null }), row(),
+      row({ sessionId: "s2", occurredAt: new Date("2026-12-02T02:00:00Z"), score: null, noDataReason: "STUDENT_ABSENT" }), row(),
     ], [goal]);
     expect(report.dates).toEqual(["2026-12-01"]);
-    expect(report.goals.find((goal) => goal.version === 1)?.cells["2026-12-01"]).toEqual(["0", "ND"]);
+    expect(report.goals.find((goal) => goal.version === 1)?.cells["2026-12-01"]).toEqual(["0", "ND (absent)"]);
     expect(report.goals.find((goal) => goal.version === 2)?.cells).toEqual({});
+  });
+  it("includes each saved ND reason in the report cells without changing numeric scores", () => {
+    const reasons = ["NO_OPPORTUNITY", "STUDENT_ABSENT", "GOAL_NOT_OBSERVED", "SESSION_INTERRUPTED", "OTHER"] as const;
+    const rows = reasons.map((noDataReason, index) => row({ sessionId: `s${index}`, score: null, noDataReason }));
+    const report = buildStudentReport("Eli", "2026-12-01", "2026-12-31", "UTC", [...rows, row({ sessionId: "s5", score: 0 }), row({ sessionId: "s6", score: null, noDataReason: null })], []);
+    expect(report.goals[0].cells["2026-12-01"]).toEqual([
+      "ND (no opportunity)", "ND (absent)", "ND (not observed)", "ND (session interrupted)", "ND (other)", "0", "ND",
+    ]);
   });
   it("keeps revisions separate and includes active goals with no data", () => {
     const report = buildStudentReport("Eli", "2026-12-01", "2026-12-31", "UTC", [row(), row({ goalVersion: 2, goalObjective: goal.objectiveText, score: 4 })], [goal, { ...goal, id: "g2", objectiveText: "Communicate" }]);

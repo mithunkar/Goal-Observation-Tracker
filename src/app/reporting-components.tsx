@@ -1,9 +1,10 @@
+import { observationScoreLabel } from "@/domain/observation-labels";
 import type { ReactNode } from "react";
 
 import type { AnalyticsObservation } from "@/data/analytics";
 import { formatDateInTimeZone } from "@/data/timezone";
 import type { ObservationSummary } from "@/domain/analytics";
-import { RUBRIC_SCORE_VALUES, type RubricScore } from "@/domain/scoring";
+import { RUBRIC_SCORE_VALUES } from "@/domain/scoring";
 
 export function formatRate(value: { numerator: number; denominator: number; value: number | null }) {
   return value.value === null ? "No valid observations" : `${Math.round(value.value * 100)}% (${value.numerator}/${value.denominator})`;
@@ -98,12 +99,12 @@ export function ProgressTrendChart({ rows, targetScore, chartId, timeZone }: { r
       {targetScore !== null ? <g><line className="target-line" x1={left} x2={width - right} y1={yForScore(targetScore)} y2={yForScore(targetScore)} /><text className="target-label" x={width - right - 4} y={yForScore(targetScore) - 7}>Target {targetScore}</text></g> : null}
       {plottedValid.length > 1 ? <polyline className="trend-line" points={points} /> : null}
       {plottedValid.map(({ row, observationIndex }) => <g key={`${row.sessionId}-${row.goalId}-${observationIndex}`}><circle className="trend-point" cx={xForIndex(observationIndex)} cy={yForScore(row.score)} r="6" /><text className="trend-point-label" x={xForIndex(observationIndex)} y={yForScore(row.score) - 11}>{row.score}</text></g>)}
-      {noData.map(({ row, observationIndex }) => <rect key={`${row.sessionId}-nd-${observationIndex}`} className="nd-point" x={xForIndex(observationIndex) - 5} y={height - bottom + 12} width="10" height="10" transform={`rotate(45 ${xForIndex(observationIndex)} ${height - bottom + 17})`} />)}
+      {noData.map(({ row, observationIndex }) => <rect key={`${row.sessionId}-nd-${observationIndex}`} className="nd-point" x={xForIndex(observationIndex) - 5} y={height - bottom + 12} width="10" height="10" transform={`rotate(45 ${xForIndex(observationIndex)} ${height - bottom + 17})`}><title>{observationScoreLabel(row.score, row.noDataReason)}</title></rect>)}
       {firstDate ? <text className="chart-axis-label" x={left} y={height - 24}>{firstDate}</text> : null}
       {lastDate && lastDate !== firstDate ? <text className="chart-axis-label" textAnchor="end" x={width - right} y={height - 24}>{lastDate}</text> : null}
       {sorted.length > valid.length ? <text className="nd-label" x={left} y={height - 5}>ND: {sorted.length - valid.length} no-data {sorted.length - valid.length === 1 ? "entry" : "entries"}</text> : null}
     </svg>
-    <table className="sr-only"><caption>Observation data shown in the progress chart</caption><thead><tr><th>Date</th><th>Outcome</th></tr></thead><tbody>{sorted.map((row, index) => <tr key={`${row.sessionId}-accessible-${index}`}><td>{formatDateInTimeZone(row.occurredAt, timeZone)}</td><td>{row.score === null ? "No data" : row.score}</td></tr>)}</tbody></table>
+    <table className="sr-only"><caption>Observation data shown in the progress chart</caption><thead><tr><th>Date</th><th>Outcome</th></tr></thead><tbody>{sorted.map((row, index) => <tr key={`${row.sessionId}-accessible-${index}`}><td>{formatDateInTimeZone(row.occurredAt, timeZone)}</td><td>{observationScoreLabel(row.score, row.noDataReason)}</td></tr>)}</tbody></table>
   </figure>;
 }
 
@@ -111,6 +112,4 @@ export function ReportCard({ title, children }: { title: string; children: React
   return <section className="report-card"><h2>{title}</h2>{children}</section>;
 }
 
-export function scoreLabel(score: RubricScore | null, noDataReason: string | null) {
-  return score === null ? `ND${noDataReason ? ` — ${noDataReason.replaceAll("_", " ")}` : ""}` : String(score);
-}
+export { observationScoreLabel as scoreLabel } from "@/domain/observation-labels";

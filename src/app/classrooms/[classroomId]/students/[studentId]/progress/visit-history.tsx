@@ -1,5 +1,6 @@
 "use client";
 
+import { observationScoreLabel } from "@/domain/observation-labels";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Correction } from "@/data/observation-corrections";
@@ -17,7 +18,7 @@ function ObservationEditor({ observation, save, disabled }: { observation: Histo
   const [editing, setEditing] = useState(false);
   return <article className="history-observation">
     <p>{observation.objective}</p>
-    <p><strong>{observation.score ?? "ND"}</strong>{observation.note ? ` · ${observation.note}` : ""}</p>
+    <p><strong>{observationScoreLabel(observation.score, observation.noDataReason)}</strong>{observation.note ? ` · ${observation.note}` : ""}</p>
     {editing ? <form onSubmit={(event) => {
       event.preventDefault();
       const form = new FormData(event.currentTarget);
@@ -61,7 +62,7 @@ function Visit({ visit, studentName, timeZone, correct, initiallyOpen }: { visit
     });
   };
   return <details className="visit-card" id={`visit-${visit.id}`} open={initiallyOpen || undefined}>
-    <summary><strong>{date}</strong><span>{visit.scorerName} · {visit.observations.length} observations · {visit.observations.map((row) => row.score ?? "ND").join(", ")}</span></summary>
+    <summary><strong>{date}</strong><span>{visit.scorerName} · {visit.observations.length} observations · {visit.observations.map((row) => observationScoreLabel(row.score, row.noDataReason)).join(", ")}</span></summary>
     <div className="visit-content" aria-busy={pending}>
       {error ? <p role="alert">{error} <button className="secondary-action" onClick={() => router.refresh()}>Reload</button></p> : null}
       {success ? <p role="status">{success}</p> : null}

@@ -1,9 +1,7 @@
 import type { DemoSession } from "@/demo/fixtures";
 import type { DemoDrafts } from "@/demo/demo-storage";
-import {
-  FIDELITY_LABELS,
-  NO_DATA_REASON_LABELS,
-} from "@/demo/scoring-labels";
+import { FIDELITY_LABELS } from "@/demo/scoring-labels";
+import { observationScoreLabel } from "@/domain/observation-labels";
 import type { RubricScore } from "@/domain/scoring";
 
 type RubricLevel = {
@@ -62,11 +60,7 @@ export function SessionReview({
                   <dt>Outcome</dt>
                   <dd>
                     {draft.score === "ND"
-                      ? `ND — ${
-                          draft.noDataReason
-                            ? NO_DATA_REASON_LABELS[draft.noDataReason]
-                            : "Reason missing"
-                        }`
+                      ? observationScoreLabel(null, draft.noDataReason)
                       : `${draft.score} — ${rubricLevel?.label}`}
                   </dd>
                 </div>

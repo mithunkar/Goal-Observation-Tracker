@@ -9,7 +9,7 @@ export const sampleReport: StudentReport = {
   goals: Array.from({ length: 8 }, (_, i) => ({
     key: `g${i}:1`, version: 1, domain: "Communication",
     objective: i === 0 ? "Eli will follow 1-2 step verbal directions, requests, and safety commands (e.g., come play catch, run over here, try this one, wait, stop)." : ("Eli will communicate with familiar adults and peers using words, short phrases, and gestures to make requests and sustain an interaction. ").repeat(i === 7 ? 9 : 1),
-    cells: { "2026-12-01": ["0", "ND", "4"], "2026-12-02": ["3"], "2026-12-18": ["4"] },
+    cells: { "2026-12-01": ["0", "ND (absent)", "ND (session interrupted)", "4"], "2026-12-02": ["3"], "2026-12-18": ["4"] },
   })),
 };
 
